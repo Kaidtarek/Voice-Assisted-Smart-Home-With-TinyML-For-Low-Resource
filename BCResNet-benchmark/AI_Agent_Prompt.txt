@@ -1,0 +1,112 @@
+## Task: Set up PlatformIO project for BCResNet-v2 Voice Command on Heltec LoRa32 V2
+
+### Board specs:
+- MCU: ESP32 240MHz (Xtensa LX6)
+- RAM: 320KB SRAM
+- Flash: 8MB
+- Board ID: heltec_wifi_lora_32_V2
+- Framework: Arduino
+
+### Project structure to create:
+```
+BCResNet_Voice/
+├── platformio.ini
+├── src/
+│   └── main.cpp
+└── lib/
+    └── BCResNet/
+        ├── edge-impulse-sdk/
+        ├── model-parameters/
+        ├── tflite-model/
+        └── src/
+```
+
+### Step 1 — Create platformio.ini:
+```ini
+[env:heltec_wifi_lora_32_V2]
+platform = espressif32
+board = heltec_wifi_lora_32_V2
+framework = arduino
+board_build.partitions = huge_app.csv
+
+build_flags =
+    -DEI_PORTING_ARDUINO=1
+    -DEIDSP_QUANTIZE_FILTERBANK=0
+    -DCORE_DEBUG_LEVEL=0
+    -Os
+    -Ilib/BCResNet
+    -Ilib/BCResNet/src
+
+lib_deps =
+    heltec-dev/Heltec ESP32 Dev-Boards
+    ThingPulse/ESP8266 and ESP32 OLED driver for SSD1306 displays
+
+monitor_speed = 115200
+monitor_filters = esp32_exception_decoder
+```
+
+make sure from those common errors [
+
+ERROR 1: "SSD1306Wire.h not found"
+→ Confirm lib_deps includes ThingPulse OLED library
+
+ERROR 2: "RST_OLED / SDA_OLED / SCL_OLED not defined"
+→ Add to build_flags: -DARDUINO_HELTEC_WIFI_LORA_32_V2=1
+→ Or add manually to main.cpp before includes:
+   #ifndef RST_OLED
+   #define RST_OLED 16
+   #define SDA_OLED 4
+   #define SCL_OLED 15
+   #endif
+
+ERROR 3: "ei_run_classifier.h not found"
+→ Add to build_flags: -Ilib/BCResNet -Ilib/BCResNet/src
+
+ERROR 4: "multiple definition" linker errors
+→ Add to build_flags: -DEIDSP_QUANTIZE_FILTERBANK=0
+
+ERROR 5: "region `dram0_0_seg' overflowed"
+→ Confirm board_build.partitions = huge_app.csv exists
+→ Create boards/ folder with huge_app.csv if missing:
+   # Name,   Type, SubType, Offset,  Size, Flags
+   nvs,      data, nvs,     0x9000,  0x5000,
+   otadata,  data, ota,     0xe000,  0x2000,
+   app0,     app,  ota_0,   0x10000, 0x300000,
+   spiffs,   data, spiffs,  0x310000,0xEF000,
+
+ERROR 6: Stack overflow / heap errors at runtime
+→ Add to build_flags: -DCONFIG_ARDUINO_LOOP_STACK_SIZE=8192
+
+### Step 5 — Build and flash:
+```
+pio run --target upload
+pio device monitor --baud 115200
+```
+]
+
+### Expected Serial output after flash:
+```
+============================================================
+  Live Voice Command — VAD Trigger Mode
+  BCResNet-v2 | 17 commands | Algerian Darja
+  Heltec LoRa32 V2 + INMP441
+============================================================
+[OK] I2S / INMP441 initialized
+[OK] BCResNet-v2 loaded (17 classes, arena=XXXXX bytes)
+[OK] Free heap: XXXXX bytes
+```
+
+### Hardware wiring (INMP441 → Heltec LoRa32 V2):
+- VDD → 3.3V
+- GND → GND
+- SD  → GPIO 36
+- SCK → GPIO 32
+- WS  → GPIO 33
+- L/R → GND
+
+### Notes:
+- The model runs inference only after VAD (Voice Activity Detection) triggers
+- VAD threshold RMS = 150.0 (adjust if mic is too sensitive or not sensitive enough)
+- NOISE_THRESHOLD = 0.80 (commands below 80% confidence are rejected)
+- LED on GPIO 23 responds to "chaal-dow" (ON) and "tafi-daw/tafi-dow" (OFF)
+- All inference timing is printed: TOTAL, DSP/MFCC, MODEL separately

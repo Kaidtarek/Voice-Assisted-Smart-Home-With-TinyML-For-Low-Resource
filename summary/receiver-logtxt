@@ -1,0 +1,8 @@
+[ from monitor]:
+
+[CMD] seq=1 from=94:B9:7E:FE:E4:A0 label=talaa-disjoncteur confidence=957/1000
+[STATS] accepted=1 rejected=0 free_heap=254756
+[ESP-NOW] ACK to 94:B9:7E:FE:E4:A0: sent
+[CMD] seq=2 from=94:B9:7E:FE:E4:A0 label=eftah-lbab confidence=977/1000
+[STATS] accepted=2 rejected=0 free_heap=254716
+[ESP-NOW] ACK to 94:B9:7E:FE:E4:A0: sent
