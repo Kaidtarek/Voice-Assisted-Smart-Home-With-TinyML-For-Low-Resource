@@ -12,9 +12,9 @@ This repository contains three main components of the system, all working togeth
 **Folder:** `BC-ResNet Train code and live mode summary/`  
 Contains the dataset preparation, MFCC feature extraction, and the BCResNet model training pipeline using Edge Impulse expert mode. The model is trained to recognize 16 distinct Darja smart-home commands plus background noise.
 
-### 2. [ESP32 TinyML Audio Sender](./BCResNet-benchmark/)
+### 2. [Recognition by TinyML on ESP-Based Microcontrollers](./BCResNet-benchmark/)
 **Folder:** `BCResNet-benchmark/`  
-The PlatformIO firmware for the main Heltec WiFi LoRa 32 V2 board. This board captures live audio via an I2S INMP441 microphone, runs the TensorFlow Lite Micro model locally (Edge Impulse EON compiled), and transmits accepted commands wirelessly via ESP-NOW.
+The PlatformIO firmware for the main Heltec WiFi LoRa 32 V2 board. This board captures live audio via an I2S INMP441 microphone, and transmits accepted commands wirelessly via ESP-NOW.
 
 ### 3. [ESP32 Smart Home Receiver](./BC-ResNet-esp-now-oled/)
 **Folder:** `BC-ResNet-esp-now-oled/`  
@@ -29,9 +29,9 @@ Contains the custom speech dataset collected using Reco for training the keyword
 ## 🚀 System Architecture
 
 1. **User speaks** an Algerian Darja command.
-2. **Sender Node (ESP32 + Mic)** detects speech, runs the TinyML model, and identifies the command.
+2. **Recognition with TinyML** detects speech, runs the TinyML model, and identifies the command.
 3. **Wireless Link (ESP-NOW)** transmits the command quickly to the receiver.
-4. **Receiver Node (ESP32)** executes the command (e.g., turns on a light) and confirms receipt.
+4. **Receiver Node (for smart home action)** executes the command (e.g., turns on a light) and confirms receipt.
 
 ## 🎓 About
 This project was developed by **KAID Tarek**, supervised by **Dr. Merazga Ammar**, as part of a 2026 thesis project. 
@@ -41,3 +41,4 @@ I am highly passionate about Edge AI, TinyML, and embedded systems. I am activel
 If you are interested in my work or have an open PhD position in a related field, please feel free to reach out to me or connect on LinkedIn/GitHub!
 
 For detailed instructions on running or building any specific part of this project, please navigate to the respective folders and read their individual `README.md` files.
+> **🚀 [E-mail](tarek.kaid@univ-oeb.dz)**
