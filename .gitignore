@@ -34,6 +34,7 @@ __pycache__/
 *.wav
 Edge_Impulse_Dataset/
 noise-dataset/
+*.zip
 
 # Not published
 THESIS_WRITING_PROMPTS.md
