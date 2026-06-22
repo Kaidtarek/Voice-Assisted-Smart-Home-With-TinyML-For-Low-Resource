@@ -20,6 +20,10 @@ The PlatformIO firmware for the main Heltec WiFi LoRa 32 V2 board. This board ca
 **Folder:** `BC-ResNet-esp-now-oled/`  
 The PlatformIO firmware for the receiver node. It listens for valid ESP-NOW command packets, displays the intended action on an OLED screen, triggers local GPIO for the smart home action, and sends an acknowledgment back to the sender.
 
+### 4. [Algerian Darja Dataset](./Al-darjaDataset/)
+**Folder:** `Al-darjaDataset/`  
+Contains the custom speech dataset collected using Reco for training the keyword spotting model. It includes 4,800 command audio files across 16 classes from 100 speakers, plus a dedicated noise class, formatted as 16 kHz mono WAV files.
+
 ## 🚀 System Architecture
 
 1. **User speaks** an Algerian Darja command.
