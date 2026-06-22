@@ -3,13 +3,19 @@ from os.path import join
 Import("env")
 
 project_dir = env.subst("$PROJECT_DIR")
+
+# Root of the Edge Impulse C++ library export (v2).
+# All v2 SDK headers use the "edge-impulse-sdk/..." prefix, so a single
+# root include path is enough.
 ei_dir = join(project_dir, "lib", "BCResNet")
 
 env.Append(CPPPATH=[
-    ei_dir,
-    join(ei_dir, "model-parameters"),
+    ei_dir,                                   # covers edge-impulse-sdk/...
+    join(ei_dir, "model-parameters"),          # model_metadata.h etc.
+    # ESP-NN internal headers that use un-prefixed includes
     join(ei_dir, "edge-impulse-sdk", "porting", "espressif", "ESP-NN", "include"),
     join(ei_dir, "edge-impulse-sdk", "porting", "espressif", "ESP-NN", "src", "common"),
+    # esp-dsp internal headers
     join(ei_dir, "edge-impulse-sdk", "porting", "espressif", "esp-dsp", "modules", "common", "include"),
     join(ei_dir, "edge-impulse-sdk", "porting", "espressif", "esp-dsp", "modules", "fft", "include"),
 ])
@@ -20,6 +26,7 @@ edge_impulse_sources = [
     "+<edge-impulse-sdk/dsp/memory.cpp>",
     "+<edge-impulse-sdk/dsp/kissfft/kiss_fft.cpp>",
     "+<edge-impulse-sdk/dsp/kissfft/kiss_fftr.cpp>",
+    # ESP-NN optimised kernels (ANSI fallback + Xtensa-optimised)
     "+<edge-impulse-sdk/porting/espressif/ESP-NN/src/activation_functions/esp_nn_relu_ansi.c>",
     "+<edge-impulse-sdk/porting/espressif/ESP-NN/src/basic_math/esp_nn_add_ansi.c>",
     "+<edge-impulse-sdk/porting/espressif/ESP-NN/src/basic_math/esp_nn_mul_ansi.c>",
@@ -32,11 +39,13 @@ edge_impulse_sources = [
     "+<edge-impulse-sdk/porting/espressif/ESP-NN/src/pooling/esp_nn_max_pool_ansi.c>",
     "+<edge-impulse-sdk/porting/espressif/ESP-NN/src/softmax/esp_nn_softmax_ansi.c>",
     "+<edge-impulse-sdk/porting/espressif/ESP-NN/src/softmax/esp_nn_softmax_opt.c>",
+    # esp-dsp FFT
     "+<edge-impulse-sdk/porting/espressif/esp-dsp/modules/common/misc/dsps_pwroftwo.cpp>",
     "+<edge-impulse-sdk/porting/espressif/esp-dsp/modules/fft/float/dsps_fft2r_bitrev_tables_fc32.c>",
     "+<edge-impulse-sdk/porting/espressif/esp-dsp/modules/fft/float/dsps_fft2r_fc32_ae32.c>",
     "+<edge-impulse-sdk/porting/espressif/esp-dsp/modules/fft/float/dsps_fft2r_fc32_ae32_.S>",
     "+<edge-impulse-sdk/porting/espressif/esp-dsp/modules/fft/float/dsps_fft2r_fc32_ansi.c>",
+    # TFLite core & kernels
     "+<edge-impulse-sdk/tensorflow/lite/core/api/common.cc>",
     "+<edge-impulse-sdk/tensorflow/lite/kernels/internal/portable_tensor_utils.cc>",
     "+<edge-impulse-sdk/tensorflow/lite/kernels/internal/quantization_util.cc>",

@@ -1,4 +1,4 @@
-## Task: Set up PlatformIO project for BCResNet-v2 Voice Command on Heltec LoRa32 V2
+## Task: Set up PlatformIO project for BCResNet Voice Command on Heltec LoRa32 V2
 
 ### Board specs:
 - MCU: ESP32 240MHz (Xtensa LX6)
@@ -88,11 +88,11 @@ pio device monitor --baud 115200
 ```
 ============================================================
   Live Voice Command — VAD Trigger Mode
-  BCResNet-v2 | 17 commands | Algerian Darja
+  BCResNet | 17 commands | Algerian Darja
   Heltec LoRa32 V2 + INMP441
 ============================================================
 [OK] I2S / INMP441 initialized
-[OK] BCResNet-v2 loaded (17 classes, arena=XXXXX bytes)
+[OK] BCResNet loaded (17 classes, arena=XXXXX bytes)
 [OK] Free heap: XXXXX bytes
 ```
 

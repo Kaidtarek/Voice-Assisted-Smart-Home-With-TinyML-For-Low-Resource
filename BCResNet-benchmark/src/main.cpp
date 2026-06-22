@@ -1,8 +1,20 @@
 // =============================================================================
-//  Live Voice Command - Heltec LoRa32 V2 + INMP441
-//  BCResNet-v2 | 17 commands | Algerian Darja
+//  Live Voice Command - Heltec LoRa32 V2 + INMP441 and Offline
+//  BCResNet | 17 commands | submitted with Algerian Darja
 //  Engine: Edge Impulse EON Compiled INT8
 // =============================================================================
+
+// Now this project work excellent. However, if you have some notes about how to optimize well the loop to act faster and more smooth, please contact me because i had some issue with it .
+// 
+
+/*
+my suggestion : 
+separate the workload (FreeRTOS) . We would create two separate tasks:
+
+Core 0 Task: Continuously reads from the I2S microphone and saves the audio to a circular buffer (never drops audio).
+Core 1 Task (Main Loop): Watches the buffer, and when it hears speech (VAD), it pulls the data and runs the heavy TinyML inference.
+*/
+
 #include <Arduino.h>
 #include <driver/i2s.h>
 #include <esp_now.h>
@@ -38,9 +50,8 @@
 #define EI_PORTING_ARDUINO 1
 #include "edge-impulse-sdk/classifier/ei_run_classifier.h"
 
-// =============================================================================
+
 // Hardware
-// =============================================================================
 SSD1306Wire display(0x3C, SDA_OLED, SCL_OLED);
 
 static constexpr i2s_port_t I2S_PORT = I2S_NUM_0;
@@ -55,11 +66,8 @@ static constexpr int PRE_ROLL_MS = 300;
 static constexpr size_t PRE_ROLL_SAMPLES = (SAMPLE_RATE * PRE_ROLL_MS) / 1000;
 
 static constexpr float VAD_THRESHOLD = 150.0f;
-static constexpr float NOISE_THRESHOLD = 0.80f;
-
-// =============================================================================
+static constexpr float NOISE_THRESHOLD = 0.60f;
 // ESP-NOW command transport
-// =============================================================================
 static constexpr uint8_t ESPNOW_CHANNEL = 1;
 static constexpr uint32_t ESPNOW_MAGIC = 0x4252434EUL; // BRCN
 static constexpr uint8_t ESPNOW_VERSION = 1;
@@ -99,11 +107,11 @@ static uint32_t espnow_last_send_ms = 0;
 static char espnow_last_sent_label[32] = { 0 };
 static char espnow_status_line[32] = "ESP-NOW standby";
 
-// =============================================================================
-// Study/reporting metrics
-// =============================================================================
+// 
+// reporting metrics
+// 
 static constexpr const char *METRIC_FRAMEWORK = "Edge Impulse EON";
-static constexpr const char *METRIC_MODEL = "BCResNet-v2";
+static constexpr const char *METRIC_MODEL = "BCResNet";
 static constexpr float METRIC_ACCURACY_PERCENT = -1.0f;
 static constexpr const char *METRIC_ACCURACY_SOURCE =
     "N/A: validation accuracy was not found in the local export or notes";
@@ -225,9 +233,9 @@ bool pre_buffer_init() {
     return true;
 }
 
-// =============================================================================
+
 // I2S
-// =============================================================================
+
 bool i2s_init() {
     i2s_config_t cfg = {
         .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),
@@ -290,9 +298,9 @@ int read_i2s_chunk(int16_t *dest, int num_samples) {
     return idx;
 }
 
-// =============================================================================
-// Audio helpers
-// =============================================================================
+
+// Audio 
+
 float compute_rms(const int16_t *buf, size_t len) {
     float sum = 0.0f;
 
@@ -326,9 +334,9 @@ static int audio_get_data(size_t offset, size_t length, float *out_ptr) {
     return 0;
 }
 
-// =============================================================================
+// 
 // ESP-NOW helpers
-// =============================================================================
+// 
 void espnow_set_status(const char *status) {
     snprintf(espnow_status_line, sizeof(espnow_status_line), "%s", status);
 }
@@ -627,9 +635,9 @@ bool espnow_send_command(const char *label, float confidence) {
     return ack_ok;
 }
 
-// =============================================================================
+// 
 // Commands
-// =============================================================================
+// 
 const char *apply_command_action(const char *label) {
     if (strcmp(label, "chaal-dow") == 0) {
         digitalWrite(COMMAND_LED_PIN, COMMAND_LED_ON);
@@ -656,9 +664,9 @@ void show_status(const String &line1, const String &line2 = "",
     display.display();
 }
 
-// =============================================================================
+// 
 // Setup
-// =============================================================================
+// 
 void setup() {
     Serial.begin(115200);
     delay(2000);
@@ -674,12 +682,12 @@ void setup() {
     display.init();
     display.flipScreenVertically();
     display.setFont(ArialMT_Plain_10);
-    show_status("BCResNet-v2 booting", "Initializing...");
+    show_status("BCResNet booting", "Initializing...");
 
     Serial.println();
     Serial.println("============================================================");
     Serial.println("  Live Voice Command - VAD Trigger Mode");
-    Serial.println("  BCResNet-v2 | 17 commands | Algerian Darja");
+    Serial.println("  BCResNet | 17 commands | Algerian Darja");
     Serial.println("  Heltec LoRa32 V2 + INMP441");
     Serial.println("============================================================");
     Serial.println();
@@ -700,7 +708,7 @@ void setup() {
     Serial.println("[OK] I2S / INMP441 initialized");
 
     run_classifier_init();
-    Serial.printf("[OK] BCResNet-v2 loaded (%d classes, arena=%d bytes)\n",
+    Serial.printf("[OK] BCResNet loaded (%d classes, arena=%d bytes)\n",
                   EI_CLASSIFIER_LABEL_COUNT,
                   EI_CLASSIFIER_TFLITE_LARGEST_ARENA_SIZE);
     Serial.printf("[OK] Sample rate: %d Hz | Window: %u samples\n",
@@ -716,14 +724,14 @@ void setup() {
 
     memset(pre_buffer, 0, PRE_ROLL_SAMPLES * sizeof(int16_t));
 
-    show_status("BCResNet-v2 READY", "Say a command...",
+    show_status("BCResNet READY", "Say a command...",
                 String(EI_CLASSIFIER_LABEL_COUNT) + " Darja commands",
                 String(espnow_status_line));
 }
 
-// =============================================================================
+// 
 // Loop
-// =============================================================================
+// 
 void loop() {
     static int16_t chunk[VAD_CHUNK];
 
@@ -766,7 +774,7 @@ void loop() {
     float full_rms = compute_rms(audio_buffer, AUDIO_SAMPLES);
     Serial.printf("[REC] Done. Full RMS=%.0f\n", full_rms);
 
-    show_status("THINKING...", "BCResNet-v2...");
+    show_status("THINKING...", "BCResNet...");
 
     signal_t signal;
     signal.total_length = AUDIO_SAMPLES;
@@ -850,3 +858,5 @@ void loop() {
     memset(pre_buffer, 0, PRE_ROLL_SAMPLES * sizeof(int16_t));
     pre_buf_idx = 0;
 }
+
+

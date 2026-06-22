@@ -6,7 +6,7 @@
 --- Quit: Ctrl+C | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
 [VAD] Speech detected! RMS=533 - recording model window...
 [REC] Done. Full RMS=726
-[METRIC_ROW] | Edge Impulse EON | BCResNet-v2 | N/A | 866.86 | 67.11 | 71.88 | 155.34 | 809 | N/A |
+[METRIC_ROW] | Edge Impulse EON | BCResNet | N/A | 866.86 | 67.11 | 71.88 | 155.34 | 809 | N/A |
 [INF] TOTAL=1103ms | DSP/MFCC=294ms | MODEL=809ms | >>> chaal-dow (98.8%)
     afta7-elma              : 0.0000
     chaal-clima             : 0.0000
@@ -17,7 +17,7 @@
     eftah-lbab              : 0.0000
     eghlak-garage           : 0.0000
     eghlak-gaz              : 0.0000
-    eghlak-lbab             : 0.0000
+    eghlak-lbab             : 0.0000    
     ekfel-elma              : 0.0000
     noise                   : 0.0000
     tafi-clima              : 0.0000
@@ -35,11 +35,11 @@
 
 [VAD] Speech detected! RMS=1317 - recording model window...
 [REC] Done. Full RMS=1232
-[METRIC_ROW] | Edge Impulse EON | BCResNet-v2 | N/A | 866.86 | 67.11 | 71.88 | 146.38 | 809 | N/A |
+[METRIC_ROW] | Edge Impulse EON | BCResNet | N/A | 866.86 | 67.11 | 71.88 | 146.38 | 809 | N/A |
 [INF] TOTAL=1112ms | DSP/MFCC=303ms | MODEL=809ms | REJECTED (talaa-disjoncteur=0.39)
 [VAD] Speech detected! RMS=1688 - recording model window...
 [REC] Done. Full RMS=1747
-[METRIC_ROW] | Edge Impulse EON | BCResNet-v2 | N/A | 866.86 | 67.11 | 71.88 | 146.38 | 809 | N/A |
+[METRIC_ROW] | Edge Impulse EON | BCResNet | N/A | 866.86 | 67.11 | 71.88 | 146.38 | 809 | N/A |
 [INF] TOTAL=1112ms | DSP/MFCC=303ms | MODEL=809ms | >>> talaa-disjoncteur (98.8%)
     afta7-elma              : 0.0000
     chaal-clima             : 0.0000
@@ -63,4 +63,4 @@
 [ESP-NOW] ACK received for seq=2
 [ESP-NOW] Stopped. Free heap=149892 largest block=57.99 KB
 [ESP-NOW] Result: ACK confirmed (ESP-NOW ACK OK)
-[TIME] Total=1112ms | DSP=303ms | Model=809ms
+[TIME] Total=1112ms | DSP=303ms | Model=    809ms

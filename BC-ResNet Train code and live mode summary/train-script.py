@@ -52,7 +52,7 @@ x   = layers.GlobalAveragePooling1D()(x)
 x   = layers.Dropout(0.4)(x)
 out = layers.Dense(classes, activation='softmax')(x)
 
-model = tf.keras.Model(inp, out, name='BCResNet-v2')
+model = tf.keras.Model(inp, out, name='BCResNet')
 model.summary()
 
 model.compile(

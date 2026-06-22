@@ -4,14 +4,14 @@ This file explains the BCResNet deployment project in a practical way: what the 
 
 ## Project Goal
 
-The goal is to deploy the Edge Impulse BCResNet-v2 voice command model on:
+The goal is to deploy the Edge Impulse BCResNet voice command model on:
 
 - Board: Heltec WiFi LoRa 32 V2
 - MCU: ESP32, 240 MHz
 - Framework: Arduino through PlatformIO
 - Microphone: INMP441 I2S microphone
 - Display: onboard SSD1306 OLED
-- Model: Edge Impulse BCResNet-v2, int8, EON compiled
+- Model: Edge Impulse BCResNet, int8, EON compiled
 - Task: classify 17 Algerian Darja voice commands
 
 The firmware listens to the microphone, waits for speech using a simple VAD RMS threshold, records a full model window, runs Edge Impulse inference, prints the result on serial, shows it on the OLED, and turns GPIO 23 on/off for the light commands.
@@ -419,12 +419,12 @@ Expected serial startup:
 ```text
 ============================================================
   Live Voice Command - VAD Trigger Mode
-  BCResNet-v2 | 17 commands | Algerian Darja
+  BCResNet | 17 commands | Algerian Darja
   Heltec LoRa32 V2 + INMP441
 ============================================================
 
 [OK] I2S / INMP441 initialized
-[OK] BCResNet-v2 loaded (17 classes, arena=68723 bytes)
+[OK] BCResNet loaded (17 classes, arena=68723 bytes)
 [OK] Sample rate: 16000 Hz | Window: 32000 samples
 [OK] Free heap: XXXXX bytes
 ```
