@@ -41,4 +41,4 @@ I am highly passionate about Edge AI, TinyML, and embedded systems. I am activel
 If you are interested in my work or have an open PhD position in a related field, please feel free to reach out to me or connect on LinkedIn/GitHub!
 
 For detailed instructions on running or building any specific part of this project, please navigate to the respective folders and read their individual `README.md` files.
-> **🚀 [E-mail](tarek.kaid@univ-oeb.dz)**
+> **Email:** [Tarek.kaid@univ-oeb.dz]
