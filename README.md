@@ -1,5 +1,7 @@
 # TinyML Keyword Spotting for Algerian Darja Smart Home Control
 
+![System Architecture Overview](./BC-ResNet%20Train%20code%20and%20live%20mode%20summary/summary/overview.png)
+
 Welcome to the main repository for my  project: **Keyword Spotting for Smart Home Control in Algerian Darja Using TinyML**.
 
 This project implements an end-to-end, offline voice-controlled smart home system using a custom BCResNet neural network running on ESP32 (Heltec WiFi LoRa V2) board. 
