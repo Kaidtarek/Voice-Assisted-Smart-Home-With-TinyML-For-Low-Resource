@@ -4,7 +4,7 @@ This PlatformIO project is the ESP-NOW receiver for the BCResNet TinyML voice-co
 
 ## Hardware
 
-![Receiver log and prototype evidence](../BC-ResNet%20Train%20code%20and%20live%20mode%20summary/summary/log.-receiver.jpg)
+![Receiver log and prototype evidence](../BC-ResNet%20Train%20code%20and%20live%20mode%20summary/summary/IMG_20260620_135403_991.jpg)
 
 **Figure 1. Receiver-side test evidence**
 
