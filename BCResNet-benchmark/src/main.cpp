@@ -66,7 +66,7 @@ static constexpr int PRE_ROLL_MS = 300;
 static constexpr size_t PRE_ROLL_SAMPLES = (SAMPLE_RATE * PRE_ROLL_MS) / 1000;
 
 static constexpr float VAD_THRESHOLD = 150.0f;
-static constexpr float NOISE_THRESHOLD = 0.60f;
+static constexpr float NOISE_THRESHOLD = 0.80f;
 // ESP-NOW command transport
 static constexpr uint8_t ESPNOW_CHANNEL = 1;
 static constexpr uint32_t ESPNOW_MAGIC = 0x4252434EUL; // BRCN
