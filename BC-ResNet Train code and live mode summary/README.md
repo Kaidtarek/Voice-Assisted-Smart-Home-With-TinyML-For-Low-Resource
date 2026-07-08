@@ -23,9 +23,6 @@ Command vocabulary
 |---|---|
 | `train-script.py` | Edge Impulse expert-mode Keras training code |
 | `summary/` | Screenshots, logs, and prototype photos used in the thesis |
-| `THESIS_WRITING_PROMPTS.md` | Strict thesis facts and writing rules |
-| `summary/sender-log.txt` | Sender live inference and ESP-NOW ACK log |
-| `summary/receiver-logtxt` | Receiver ESP-NOW command log |
 
 ## Edge Impulse Setup
 
