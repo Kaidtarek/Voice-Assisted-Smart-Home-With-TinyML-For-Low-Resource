@@ -16,7 +16,7 @@ static constexpr int RELAY_PIN = 22;
 static constexpr int RELAY_ON  = LOW;  // Relay low
 static constexpr int RELAY_OFF = HIGH;  // relay high
 
-built-in OLED
+// built-in OLED
 static constexpr int OLED_ADDR = 0x3C;
 static constexpr int OLED_SDA  = 4;
 static constexpr int OLED_SCL  = 15;

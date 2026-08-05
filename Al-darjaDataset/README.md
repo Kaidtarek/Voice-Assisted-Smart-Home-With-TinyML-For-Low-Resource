@@ -1,8 +1,8 @@
 
 # Algerian Darja Keyword Spotting Dataset
 
-> **📥 Download the Dataset:** Due to GitHub file size limits, the complete dataset (5,100+ audio files) is hosted externally.  
-> [**Click here to download the dataset from Google Drive**](https://drive.google.com/drive/folders/1r0CIiDG6APiqc6Q4zKk_M6-Q0XlTIgkK?usp=sharing)
+> **📬 Dataset Access:** The Al-Darja KWS dataset is not publicly distributed via a direct download link.  
+> To request access, please **contact the author** directly.
 
 ## 2.4 Dataset Collection Protocol Using Reco
 

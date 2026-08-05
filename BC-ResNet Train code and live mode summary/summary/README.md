@@ -27,8 +27,8 @@ The PlatformIO firmware for the receiver node. It listens for valid ESP-NOW comm
 Contains the custom speech dataset collected using Reco for training the keyword spotting model. It includes 4,800 command audio files across 16 classes from 100 speakers, plus a dedicated noise class, formatted as 16 kHz mono WAV files.
 
 > **⭐ If you find this dataset or project useful, please consider giving it a star!**
-> 
-> **📥 [Download the complete dataset from Google Drive](https://drive.google.com/drive/folders/1r0CIiDG6APiqc6Q4zKk_M6-Q0XlTIgkK?usp=sharing)**
+>
+> **📬 Dataset Access:** The Al-Darja KWS dataset is not publicly distributed via a direct download link. To request access, please **contact the author** directly.
 
 ## 🚀 System Architecture
 
@@ -37,12 +37,12 @@ Contains the custom speech dataset collected using Reco for training the keyword
 3. **Wireless Link (ESP-NOW)** transmits the command quickly to the receiver.
 4. **Receiver Node (for smart home action)** executes the command (e.g., turns on a light) and confirms receipt.
 
-## 🎓 About
-This project was developed by **KAID Tarek**, supervised by **Dr. Merazga Ammar**, as part of a 2026 thesis and research project. 
+
 
 ## 🤝 Open to Collaboration & PhD Opportunities
 I am highly passionate about Edge AI, TinyML, EdgeAI and embedded systems. I am actively seeking **PhD opportunities abroad** or research collaborations to further explore efficient machine learning on low-power devices, audio processing, and edge computing. 
 If you are interested in my work or have an open PhD position in a related field, please feel free to reach out to me or connect on LinkedIn/GitHub!
 
 For detailed instructions on running or building any specific part of this project, please navigate to the respective folders and read their individual `README.md` files.
-> **Email:** Tarek.kaid@univ-oeb.dz
+> **Working title:** TinyML-Based Algerian Arabic Darija Keyword Spotting for Offline Smart Home Control: Dataset, Model, and Hardware Deployment
+> **Email:** tarek.kaid@univ-oeb.dz

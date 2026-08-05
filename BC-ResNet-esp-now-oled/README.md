@@ -112,7 +112,5 @@ The sender and receiver must use the same ESP-NOW channel, packet structure, and
 
 **Looking Forward:** This project represents a foundational step in offline dialect recognition. I am actively open to collaboration—whether that involves contributing to a wider research initiative, testing on new MCU, or adapting the architecture for related smart-home domains. If you are working in this space, feel free to reach out.
 
-> **Author:** KAID Tarek.
-> **supervisor**: Dr. Merazga Ammar
-> **Date:** 2026-06-16
-> **Working title:** Keyword Spotting for Smart Home Control in  Darja Using TinyML on ESP-MCU based: Dataset, Model Comparison, and End-to-End Deployment
+> **Working title:** TinyML-Based Algerian Arabic Darija Keyword Spotting for Offline Smart Home Control: Dataset, Model, and Hardware Deployment
+> **Email:** tarek.kaid@univ-oeb.dz
