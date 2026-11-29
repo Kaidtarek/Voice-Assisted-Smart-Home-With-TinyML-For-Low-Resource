@@ -1,19 +1,11 @@
+
 // =============================================================================
 //  Live Voice Command - Heltec LoRa32 V2 + INMP441 and Offline
 //  BCResNet | 17 commands | submitted with Algerian Darja
 //  Engine: Edge Impulse EON Compiled INT8
 // =============================================================================
-
-// Now this project work excellent. However, if you have some notes about how to optimize well the loop to act faster and more smooth, please contact me because i had some issue with it .
-// 
-
-/*
-my suggestion : 
-separate the workload (FreeRTOS) . We would create two separate tasks:
-
-Core 0 Task: Continuously reads from the I2S microphone and saves the audio to a circular buffer (never drops audio).
-Core 1 Task (Main Loop): Watches the buffer, and when it hears speech (VAD), it pulls the data and runs the heavy TinyML inference.
-*/
+// This code with clean LOG 
+// Now this project work excellent. However, if you have some notes about how to optimize well the loop to act faster and more smooth, please contact me .
 
 #include <Arduino.h>
 #include <driver/i2s.h>
@@ -49,7 +41,6 @@ Core 1 Task (Main Loop): Watches the buffer, and when it hears speech (VAD), it 
 
 #define EI_PORTING_ARDUINO 1
 #include "edge-impulse-sdk/classifier/ei_run_classifier.h"
-
 
 // Hardware
 SSD1306Wire display(0x3C, SDA_OLED, SCL_OLED);
@@ -101,6 +92,10 @@ static bool espnow_wifi_started = false;
 static volatile bool espnow_send_done = false;
 static volatile bool espnow_send_ok = false;
 static volatile bool espnow_ack_received = false;
+static volatile uint32_t espnow_ack_received_us = 0;
+static uint32_t espnow_last_tx_ack_us = 0;
+static uint32_t espnow_last_end_to_end_us = 0;
+static bool espnow_timing_valid = false;
 static uint16_t espnow_sequence = 0;
 static uint16_t espnow_wait_sequence = 0;
 static uint32_t espnow_last_send_ms = 0;
@@ -146,54 +141,27 @@ static bool has_metric_accuracy() {
 }
 
 static void print_metric_header() {
-    Serial.println("[METRIC_HEADER] | Framework | model | Flash(model) (KB) | Flash (full sketch) | RAM (tensor arena) | RAM (audio bufs) | RAM (free after) | NN Time (ms) | Accuracy |");
+    
 }
 
 static void print_metric_boot_summary() {
     print_metric_header();
-    Serial.println("[METRIC_NOTE] Copy the [METRIC_ROW] line after each command; NN Time is measured per inference.");
-    Serial.println("[METRIC_INFO] Flash(model) (KB)   : N/A because the EON compiled model is linked into the sketch");
-    Serial.printf("[METRIC_INFO] Flash(full sketch)  : %.2f = ESP.getSketchSize() / 1024\n",
-                  metric_full_flash_kb());
-    Serial.printf("[METRIC_INFO] RAM(tensor arena)   : %.2f = %u / 1024\n",
-                  metric_arena_kb(), (unsigned)METRIC_NN_ARENA_BYTES);
-    Serial.printf("[METRIC_INFO] RAM(audio bufs)     : %.2f = ((%u + %u) samples * 2 bytes) / 1024\n",
-                  metric_audio_kb(), (unsigned)AUDIO_SAMPLES, (unsigned)PRE_ROLL_SAMPLES);
-    Serial.printf("[METRIC_INFO] RAM(free after)     : %.2f = ESP.getFreeHeap() / 1024\n",
-                  metric_free_heap_kb());
+
     if (has_metric_accuracy()) {
-        Serial.printf("[METRIC_INFO] Accuracy            : %.2f%% (%s)\n",
-                      METRIC_ACCURACY_PERCENT, METRIC_ACCURACY_SOURCE);
+        
     }
     else {
-        Serial.printf("[METRIC_INFO] Accuracy            : N/A (%s)\n",
-                      METRIC_ACCURACY_SOURCE);
+        
     }
-    Serial.printf("[METRIC_INFO] Largest heap block   : %.2f KB\n",
-                  heap_caps_get_largest_free_block(MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL) / 1024.0f);
+    
 }
 
 static void print_metric_row(int nn_time_ms) {
     if (has_metric_accuracy()) {
-        Serial.printf("[METRIC_ROW] | %s | %s | N/A | %.2f | %.2f | %.2f | %.2f | %d | %.2f |\n",
-                      METRIC_FRAMEWORK,
-                      METRIC_MODEL,
-                      metric_full_flash_kb(),
-                      metric_arena_kb(),
-                      metric_audio_kb(),
-                      metric_free_heap_kb(),
-                      nn_time_ms,
-                      METRIC_ACCURACY_PERCENT);
+        
     }
     else {
-        Serial.printf("[METRIC_ROW] | %s | %s | N/A | %.2f | %.2f | %.2f | %.2f | %d | N/A |\n",
-                      METRIC_FRAMEWORK,
-                      METRIC_MODEL,
-                      metric_full_flash_kb(),
-                      metric_arena_kb(),
-                      metric_audio_kb(),
-                      metric_free_heap_kb(),
-                      nn_time_ms);
+        
     }
 }
 
@@ -221,18 +189,14 @@ bool pre_buffer_init() {
     pre_buffer = (int16_t *)heap_caps_malloc(PRE_ROLL_SAMPLES * sizeof(int16_t),
                                              MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);
     if (pre_buffer == nullptr) {
-        Serial.printf("[ERROR] Pre-roll buffer allocation failed (%u bytes)\n",
-                      (unsigned)(PRE_ROLL_SAMPLES * sizeof(int16_t)));
+        
         return false;
     }
 
     memset(pre_buffer, 0, PRE_ROLL_SAMPLES * sizeof(int16_t));
-    Serial.printf("[OK] Audio buffers ready (%u bytes static audio + %u bytes heap pre-roll)\n",
-                  (unsigned)(AUDIO_SAMPLES * sizeof(int16_t)),
-                  (unsigned)(PRE_ROLL_SAMPLES * sizeof(int16_t)));
+    
     return true;
 }
-
 
 // I2S
 
@@ -260,13 +224,13 @@ bool i2s_init() {
 
     esp_err_t err = i2s_driver_install(I2S_PORT, &cfg, 0, nullptr);
     if (err != ESP_OK) {
-        Serial.printf("[ERROR] i2s_driver_install failed: %d\n", err);
+        
         return false;
     }
 
     err = i2s_set_pin(I2S_PORT, &pins);
     if (err != ESP_OK) {
-        Serial.printf("[ERROR] i2s_set_pin failed: %d\n", err);
+        
         i2s_driver_uninstall(I2S_PORT);
         return false;
     }
@@ -285,7 +249,7 @@ int read_i2s_chunk(int16_t *dest, int num_samples) {
         esp_err_t err = i2s_read(I2S_PORT, raw, to_read * sizeof(int32_t),
                                  &bytes_read, portMAX_DELAY);
         if (err != ESP_OK) {
-            Serial.printf("[ERROR] i2s_read failed: %d\n", err);
+            
             break;
         }
 
@@ -297,7 +261,6 @@ int read_i2s_chunk(int16_t *dest, int num_samples) {
 
     return idx;
 }
-
 
 // Audio 
 
@@ -403,6 +366,8 @@ void on_espnow_receive(const uint8_t *mac_addr, const uint8_t *data, int len) {
         return;
     }
 
+    // Timestamp the matching ACK at callback arrival.
+    espnow_ack_received_us = micros();
     espnow_ack_received = true;
 }
 
@@ -417,21 +382,21 @@ bool espnow_prepare_platform() {
         err = nvs_flash_init();
     }
     if (err != ESP_OK) {
-        Serial.printf("[ESP-NOW][ERROR] nvs_flash_init failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW NVS fail");
         return false;
     }
 
     err = esp_netif_init();
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
-        Serial.printf("[ESP-NOW][ERROR] esp_netif_init failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW netif fail");
         return false;
     }
 
     err = esp_event_loop_create_default();
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
-        Serial.printf("[ESP-NOW][ERROR] event loop init failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW event fail");
         return false;
     }
@@ -452,7 +417,7 @@ bool espnow_start_wifi() {
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     esp_err_t err = esp_wifi_init(&cfg);
     if (err != ESP_OK && err != ESP_ERR_WIFI_INIT_STATE) {
-        Serial.printf("[ESP-NOW][ERROR] esp_wifi_init failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW WiFi fail");
         return false;
     }
@@ -463,7 +428,7 @@ bool espnow_start_wifi() {
 
     err = esp_wifi_start();
     if (err != ESP_OK && err != ESP_ERR_WIFI_CONN) {
-        Serial.printf("[ESP-NOW][ERROR] esp_wifi_start failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW WiFi fail");
         return false;
     }
@@ -483,7 +448,7 @@ bool espnow_start() {
 
     esp_err_t err = esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
     if (err != ESP_OK) {
-        Serial.printf("[ESP-NOW][ERROR] esp_wifi_set_channel failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW no channel");
         esp_wifi_stop();
         esp_wifi_deinit();
@@ -493,7 +458,7 @@ bool espnow_start() {
 
     err = esp_now_init();
     if (err != ESP_OK) {
-        Serial.printf("[ESP-NOW][ERROR] esp_now_init failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW init fail");
         esp_wifi_stop();
         esp_wifi_deinit();
@@ -512,7 +477,7 @@ bool espnow_start() {
     if (!esp_now_is_peer_exist(ESPNOW_BROADCAST_MAC)) {
         err = esp_now_add_peer(&peer);
         if (err != ESP_OK) {
-            Serial.printf("[ESP-NOW][ERROR] esp_now_add_peer failed: %d\n", err);
+            
             esp_now_deinit();
             esp_wifi_stop();
             esp_wifi_deinit();
@@ -528,8 +493,7 @@ bool espnow_start() {
     char local_mac_text[18] = { 0 };
     esp_wifi_get_mac(WIFI_IF_STA, local_mac);
     format_mac(local_mac, local_mac_text, sizeof(local_mac_text));
-    Serial.printf("[ESP-NOW] Started on channel %u. Local MAC: %s\n",
-                  ESPNOW_CHANNEL, local_mac_text);
+    
     return true;
 }
 
@@ -545,16 +509,14 @@ void espnow_stop() {
     esp_wifi_deinit();
     espnow_started = false;
     espnow_wifi_started = false;
-    Serial.printf("[ESP-NOW] Stopped. Free heap=%u largest block=%.2f KB\n",
-                  ESP.getFreeHeap(),
-                  heap_caps_get_largest_free_block(MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL) / 1024.0f);
+    
 }
 
-bool espnow_send_command(const char *label, float confidence) {
+bool espnow_send_command(const char *label, float confidence,
+                          uint32_t inference_start_us) {
     if (!is_allowed_remote_command_label(label)) {
         espnow_set_status("ESP-NOW blocked");
-        Serial.printf("[ESP-NOW][BLOCK] Label \"%s\" is not in the remote whitelist\n",
-                      label ? label : "(null)");
+        
         return false;
     }
 
@@ -562,13 +524,12 @@ bool espnow_send_command(const char *label, float confidence) {
     if (strcmp(label, espnow_last_sent_label) == 0 &&
         (uint32_t)(now - espnow_last_send_ms) < ESPNOW_COMMAND_COOLDOWN_MS) {
         espnow_set_status("ESP-NOW cooldown");
-        Serial.printf("[ESP-NOW][BLOCK] Duplicate \"%s\" inside %ums cooldown\n",
-                      label, (unsigned)ESPNOW_COMMAND_COOLDOWN_MS);
+        
         return false;
     }
 
     if (!espnow_start()) {
-        Serial.printf("[ESP-NOW][BLOCK] Transport not ready. \"%s\" not sent.\n", label);
+        
         return false;
     }
 
@@ -585,15 +546,18 @@ bool espnow_send_command(const char *label, float confidence) {
     espnow_send_done = false;
     espnow_send_ok = false;
     espnow_ack_received = false;
+    espnow_ack_received_us = 0;
+    espnow_last_tx_ack_us = 0;
+    espnow_last_end_to_end_us = 0;
+    espnow_timing_valid = false;
 
-    Serial.printf("[ESP-NOW] TX seq=%u label=%s conf=%u/1000\n",
-                  packet.sequence, packet.label, packet.confidence_permille);
-
+    // Start the radio round-trip timer immediately before esp_now_send().
+    const uint32_t tx_start_us = micros();
     esp_err_t err = esp_now_send(ESPNOW_BROADCAST_MAC,
                                  (const uint8_t *)&packet,
                                  sizeof(packet));
     if (err != ESP_OK) {
-        Serial.printf("[ESP-NOW][ERROR] esp_now_send failed: %d\n", err);
+        
         espnow_set_status("ESP-NOW send fail");
         espnow_stop();
         return false;
@@ -607,7 +571,7 @@ bool espnow_send_command(const char *label, float confidence) {
 
     if (!espnow_send_done || !espnow_send_ok) {
         espnow_set_status("ESP-NOW send fail");
-        Serial.println("[ESP-NOW][WARN] Send callback did not confirm success");
+        
         espnow_stop();
         return false;
     }
@@ -623,12 +587,19 @@ bool espnow_send_command(const char *label, float confidence) {
 
     bool ack_ok = espnow_ack_received;
     if (ack_ok) {
+        // Use callback arrival time, not the later polling-loop time.
+        const uint32_t ack_time_us = espnow_ack_received_us;
+        espnow_last_tx_ack_us = (uint32_t)(ack_time_us - tx_start_us);
+        espnow_last_end_to_end_us =
+            (uint32_t)(ack_time_us - inference_start_us);
+        espnow_timing_valid = true;
+
         espnow_set_status("ESP-NOW ACK OK");
-        Serial.printf("[ESP-NOW] ACK received for seq=%u\n", packet.sequence);
+        
     }
     else {
         espnow_set_status("ESP-NOW no ACK");
-        Serial.printf("[ESP-NOW][WARN] No ACK for seq=%u\n", packet.sequence);
+        
     }
 
     espnow_stop();
@@ -668,8 +639,6 @@ void show_status(const String &line1, const String &line2 = "",
 // Setup
 // 
 void setup() {
-    Serial.begin(115200);
-    delay(2000);
 
     pinMode(COMMAND_LED_PIN, OUTPUT);
     digitalWrite(COMMAND_LED_PIN, COMMAND_LED_OFF);
@@ -684,43 +653,23 @@ void setup() {
     display.setFont(ArialMT_Plain_10);
     show_status("BCResNet booting", "Initializing...");
 
-    Serial.println();
-    Serial.println("============================================================");
-    Serial.println("  Live Voice Command - VAD Trigger Mode");
-    Serial.println("  BCResNet | 17 commands | Algerian Darja");
-    Serial.println("  Heltec LoRa32 V2 + INMP441");
-    Serial.println("============================================================");
-    Serial.println();
-
     if (!pre_buffer_init()) {
-        show_status("Audio RAM failed", "Pre-roll allocation", "Serial has details");
+        show_status("Audio RAM failed", "Pre-roll allocation", "Check audio memory");
         while (true) {
             delay(1000);
         }
     }
 
     if (!i2s_init()) {
-        show_status("I2S init failed", "Check INMP441 pins", "Serial has error code");
+        show_status("I2S init failed", "Check INMP441 pins", "Check I2S configuration");
         while (true) {
             delay(1000);
         }
     }
-    Serial.println("[OK] I2S / INMP441 initialized");
 
     run_classifier_init();
-    Serial.printf("[OK] BCResNet loaded (%d classes, arena=%d bytes)\n",
-                  EI_CLASSIFIER_LABEL_COUNT,
-                  EI_CLASSIFIER_TFLITE_LARGEST_ARENA_SIZE);
-    Serial.printf("[OK] Sample rate: %d Hz | Window: %u samples\n",
-                  SAMPLE_RATE,
-                  (unsigned)AUDIO_SAMPLES);
-    Serial.printf("[OK] Free heap: %u bytes\n\n", ESP.getFreeHeap());
 
     print_metric_boot_summary();
-    Serial.println();
-    Serial.printf("[ESP-NOW] Deferred sender ready. Channel=%u token-protected broadcast.\n",
-                  ESPNOW_CHANNEL);
-    Serial.println();
 
     memset(pre_buffer, 0, PRE_ROLL_SAMPLES * sizeof(int16_t));
 
@@ -756,7 +705,6 @@ void loop() {
         return;
     }
 
-    Serial.printf("[VAD] Speech detected! RMS=%.0f - recording model window...\n", rms);
     show_status("RECORDING...", "Keep speaking!");
 
     flush_pre_buffer_to_audio();
@@ -772,7 +720,6 @@ void loop() {
     }
 
     float full_rms = compute_rms(audio_buffer, AUDIO_SAMPLES);
-    Serial.printf("[REC] Done. Full RMS=%.0f\n", full_rms);
 
     show_status("THINKING...", "BCResNet...");
 
@@ -786,7 +733,7 @@ void loop() {
     uint32_t total_us = micros() - t_start;
 
     if (err != EI_IMPULSE_OK) {
-        Serial.printf("[ERROR] Inference failed: %d\n", err);
+        
         show_status("Inference failed", String("err=") + String((int)err));
         delay(500);
         return;
@@ -809,11 +756,9 @@ void loop() {
     int dsp_ms = result.timing.dsp;
 
     print_metric_row(model_ms);
-    Serial.printf("[INF] TOTAL=%dms | DSP/MFCC=%dms | MODEL=%dms | ",
-                  total_ms, dsp_ms, model_ms);
 
     if (is_noise) {
-        Serial.printf("REJECTED (%s=%.2f)\n", label, best_val);
+        
         show_status("No command",
                     String(label) + " " + String(best_val * 100.0f, 0) + "%",
                     String("Model: ") + String(model_ms) + "ms",
@@ -821,24 +766,23 @@ void loop() {
         delay(800);
     }
     else {
-        Serial.printf(">>> %s (%.1f%%)\n", label, best_val * 100.0f);
 
         for (int i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++) {
-            Serial.printf("    %-24s: %.4f\n",
-                          result.classification[i].label,
-                          result.classification[i].value);
+            
         }
 
         const char *action = apply_command_action(label);
         if (action != nullptr) {
-            Serial.printf("[ACT] %s\n", action);
+            
         }
-        bool remote_ok = espnow_send_command(label, best_val);
-        Serial.printf("[ESP-NOW] Result: %s (%s)\n",
-                      remote_ok ? "ACK confirmed" : "not confirmed",
-                      espnow_status_line);
-        Serial.printf("[TIME] Total=%dms | DSP=%dms | Model=%dms\n\n",
-                      total_ms, dsp_ms, model_ms);
+        bool remote_ok = espnow_send_command(label, best_val, t_start);
+
+        if (remote_ok && espnow_timing_valid) {
+
+        }
+        else {
+
+        }
 
         display.clear();
         display.setFont(ArialMT_Plain_16);
@@ -858,5 +802,4 @@ void loop() {
     memset(pre_buffer, 0, PRE_ROLL_SAMPLES * sizeof(int16_t));
     pre_buf_idx = 0;
 }
-
 

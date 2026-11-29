@@ -4,3 +4,6 @@
 .vscode/launch.json
 .vscode/ipch
 
+/src/v1-serial.print.cpp
+/src/v2-FREERTOS.cpp
+
