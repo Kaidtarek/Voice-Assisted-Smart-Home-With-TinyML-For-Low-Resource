@@ -20,6 +20,12 @@ Deployment: BC-ResNet quantised to INT8 and running on an ESP32 (Heltec LoRa32) 
 
 One finding from the error analysis: commands sharing the same verb prefix are confused 2.2 to 5.7 times more often than other command pairs (prefix-bias effect).
 
+## Demo
+
+<video src="https://raw.githubusercontent.com/Kaidtarek/Voice-Assisted-Smart-Home-With-TinyML-For-Low-Resource/main/docs/demo.mp4" controls></video>
+
+Watch the demo video: [docs/demo.mp4](docs/demo.mp4)
+
 ## Related repositories
 
 - DS-CNN baseline: https://github.com/Kaidtarek/Voice-Assisted-DS-CNN-model-with-benchmark
