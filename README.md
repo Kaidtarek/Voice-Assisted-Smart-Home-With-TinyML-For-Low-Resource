@@ -82,3 +82,8 @@ If you are interested in my work or have an open PhD position in a related field
 For detailed instructions on running or building any specific part of this project, please navigate to the respective folders and read their individual `README.md` files.
 > **Working title:** TinyML-Based Algerian Arabic Darija Keyword Spotting for Offline Smart Home Control: Dataset, Model, and Hardware Deployment
 > **Email:** tarek.kaid@univ-oeb.dz
+
+
+## License
+
+This project is licensed under the PolyForm Noncommercial License 1.0.0. See the LICENSE file for the full terms. Noncommercial use, including academic research and developing this project, is free. For commercial use, contact tarek.kaid@univ-oeb.dz for a commercial license.
