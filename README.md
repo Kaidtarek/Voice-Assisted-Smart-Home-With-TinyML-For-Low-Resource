@@ -22,7 +22,11 @@ One finding from the error analysis: commands sharing the same verb prefix are c
 
 ## Demo
 
-<video src="https://raw.githubusercontent.com/Kaidtarek/Voice-Assisted-Smart-Home-With-TinyML-For-Low-Resource/main/docs/demo.mp4" controls></video>
+
+
+https://github.com/user-attachments/assets/82367f4f-de34-4750-afce-7735ad6bf533
+
+
 
 Watch the demo video: [docs/demo.mp4](docs/demo.mp4)
 
