@@ -6,6 +6,32 @@ Welcome to the main repository for my  project: **Keyword Spotting for Smart Hom
 
 This project implements an end-to-end, offline voice-controlled smart home system using a custom BCResNet neural network running on ESP32 (Heltec WiFi LoRa V2) board. 
 
+## Results
+
+Dataset: 4,800 recordings from 100 speakers, 16 compound commands plus 300 noise recordings, 17 classes in total. A paper describing this work is under review at IAJIT (manuscript IAJIT-2026-08-875, revision 1 submitted 3 December 2026).
+
+| Model | Validation accuracy | Notes |
+|---|---|---|
+| BC-ResNet | 94.8% | Weighted F1 0.95. Deployed model, see below. |
+| TC-ResNet | 94.10% | Baseline. Code: [TC-ResNet repository](https://github.com/Kaidtarek/Voice-Assisted-TC-ResNet-model-with-benchmark-) |
+| DS-CNN | 74.71% | Baseline. Code: [DS-CNN repository](https://github.com/Kaidtarek/Voice-Assisted-DS-CNN-model-with-benchmark) |
+
+Deployment: BC-ResNet quantised to INT8 and running on an ESP32 (Heltec LoRa32) with 67 KB working memory. Inference takes 810 ms; feature extraction plus recognition takes about 1.1 s; time to ESP-NOW acknowledgment is 1.47 s.
+
+One finding from the error analysis: commands sharing the same verb prefix are confused 2.2 to 5.7 times more often than other command pairs (prefix-bias effect).
+
+## Related repositories
+
+- DS-CNN baseline: https://github.com/Kaidtarek/Voice-Assisted-DS-CNN-model-with-benchmark
+- TC-ResNet baseline: https://github.com/Kaidtarek/Voice-Assisted-TC-ResNet-model-with-benchmark-
+- This repository: BC-ResNet model and ESP32 deployment
+
+## Citation
+
+If you use this work, please cite the paper once published. Manuscript: "TinyML-based Algerian Arabic Darija keyword spotting for offline smart home control: Dataset, model, and hardware deployment", IAJIT, under review (manuscript IAJIT-2026-08-875).
+
+Authors: Merazga Ammar, Kaid Tarek, Moulahcene Fateh, Khalef Rostom, Mellal Naçima.
+
 ## 📂 Project Structure
 
 This repository contains four main components of the system, all working together:
